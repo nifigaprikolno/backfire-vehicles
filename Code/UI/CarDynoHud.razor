@@ -1,0 +1,63 @@
+@using Sandbox;
+@using Sandbox.UI;
+@using System.Linq;
+@namespace Sandbox
+@inherits PanelComponent
+
+<root>
+	@if ( IsVisible && Dyno is not null && Dyno.Completed )
+	{
+		<div class="dyno-panel">
+			<div class="dyno-title">DYNO — @BuildLabel</div>
+			<div class="dyno-row"><div class="dyno-label">0–100 km/h</div><div class="dyno-value">@Time( Dyno.TimeTo100 )</div></div>
+			<div class="dyno-row"><div class="dyno-label">0–160 km/h</div><div class="dyno-value">@Time( Dyno.TimeTo160 )</div></div>
+			<div class="dyno-row"><div class="dyno-label">0–200 km/h</div><div class="dyno-value">@Time( Dyno.TimeTo200 )</div></div>
+			<div class="dyno-row"><div class="dyno-label">0–300 km/h</div><div class="dyno-value">@Time( Dyno.TimeTo300 )</div></div>
+			<div class="dyno-row"><div class="dyno-label">1/4 mile</div><div class="dyno-value">@QuarterText</div></div>
+			<div class="dyno-row"><div class="dyno-label">Top speed</div><div class="dyno-value">@($"{Dyno.TopSpeedKmh:F0} km/h")</div></div>
+			<div class="dyno-row"><div class="dyno-label">Peak accel</div><div class="dyno-value">@($"{Dyno.PeakAccelG:F2} g")</div></div>
+		</div>
+	}
+</root>
+
+@code
+{
+	/// <summary>The dyno stand to display. Left unset, finds one in the scene.</summary>
+	[Property] public CarDynoStand Dyno { get; set; }
+
+	/// <summary>Action name that shows/hides this HUD - shared with the main debug HUD by default so both toggle together.</summary>
+	[Property] public string ToggleAction { get; set; } = "ToggleDebugHud";
+
+	public bool IsVisible { get; private set; } = true;
+
+	protected override void OnUpdate()
+	{
+		Dyno ??= Scene.GetAllComponents<CarDynoStand>().FirstOrDefault();
+
+		if ( Input.Pressed( ToggleAction ) )
+			IsVisible = !IsVisible;
+	}
+
+	string BuildLabel
+	{
+		get
+		{
+			var parts = Dyno?.Car?.GameObject?.Components.Get<CarParts>();
+			if ( parts is null )
+				return "no parts data";
+
+			return $"{parts.Turbo} / {parts.Gearbox}";
+		}
+	}
+
+	string QuarterText => Dyno.QuarterMileTime < 0f
+		? "--"
+		: $"{Dyno.QuarterMileTime:F1}s @ {Dyno.QuarterMileTrapKmh:F0}";
+
+	string Time( float seconds ) => seconds < 0f ? "--" : $"{seconds:F1}s";
+
+	protected override int BuildHash()
+	{
+		return System.HashCode.Combine( IsVisible, Dyno?.Completed ?? false, Dyno?.TimeTo100 ?? 0f, Dyno?.TopSpeedKmh ?? 0f );
+	}
+}

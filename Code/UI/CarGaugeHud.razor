@@ -1,0 +1,179 @@
+@namespace Sandbox
+@using Sandbox;
+@using Sandbox.UI;
+@using System;
+@using System.Collections.Generic;
+@using System.Linq;
+@inherits PanelComponent
+
+@*
+	Standalone racing gauge cluster (tachometer arc + digital speed + gear + boost + nitro),
+	drawn entirely from div/CSS vector geometry with zero external assets, reading straight from
+	the local Car component.
+
+	Add this to a GameObject that has a ScreenPanel and either assign Car in the inspector or
+	leave it unset to auto-find the player Car in the scene.
+*@
+
+<root class="@AlignClass" style="@RootHidden @HudVeil.RootStyle( Scene )">
+	@if ( Car is not null )
+	{
+		<div class="cluster" style="transform: scale(@Scale.ToString("0.###")); opacity: @Opacity.ToString("0.###");">
+
+			<div class="tach">
+				@foreach ( var t in ticks )
+				{
+					<div class="tick @(t.Redline ? "red" : "")" style="transform: rotate(@t.Angle.ToString("0.#")deg);">
+						<div class="mark"></div>
+					</div>
+				}
+
+				<div class="needle" style="transform: rotate(@NeedleAngle.ToString("0.#")deg);">
+					<div class="bar"></div>
+				</div>
+
+				<div class="hub">
+					<div class="gear @(NearRedline ? "hot" : "")">@GearText</div>
+					<div class="rpm">@RpmText<span class="unit">RPM</span></div>
+				</div>
+			</div>
+
+			<div class="readout">
+				<div class="speed">@SpeedText</div>
+				<div class="speed-unit">@UnitText</div>
+
+				@if ( ShowBoost )
+				{
+					<div class="bar-row">
+						<div class="bar-label">BOOST</div>
+						<div class="bar-track"><div class="bar-fill boost" style="width: @BoostPercent%;"></div></div>
+					</div>
+				}
+
+				<div class="bar-row">
+					<div class="bar-label">NOS</div>
+					<div class="bar-track"><div class="bar-fill nitro @(Car.IsNitroActive ? "active" : "")" style="width: @NitroPercent%;"></div></div>
+				</div>
+			</div>
+		</div>
+	}
+</root>
+
+@code
+{
+	/// <summary>The car this cluster reads from. Left unset, it auto-finds the local player Car in the scene.</summary>
+	[Property] public Car Car { get; set; }
+
+	/// <summary>Which screen corner the cluster anchors to.</summary>
+	[Property] public HudCorner Alignment { get; set; } = HudCorner.BottomCenter;
+
+	/// <summary>Overall cluster scale multiplier.</summary>
+	[Property, Range( 0.3f, 2f )] public float Scale { get; set; } = 1f;
+
+	/// <summary>Cluster opacity, 0..1.</summary>
+	[Property, Range( 0.1f, 1f )] public float Opacity { get; set; } = 0.95f;
+
+	/// <summary>Show speed in mph instead of km/h.</summary>
+	[Property] public bool UseMph { get; set; } = false;
+
+	/// <summary>Input action that toggles the cluster on/off (Project Settings → Input).</summary>
+	[Property] public string ToggleAction { get; set; } = "ToggleHud";
+
+	/// <summary>Degrees swept from idle to redline. 250–270 = classic 3/4 dial.</summary>
+	[Property, Range( 180f, 300f )] public float SweepDegrees { get; set; } = 250f;
+
+	public bool IsVisible { get; private set; } = true;
+
+	struct Tick { public float Angle; public bool Redline; }
+	readonly List<Tick> ticks = new();
+	float builtForRedline = -1f;
+
+	float NeedleAngle;
+	bool NearRedline;
+
+	string SpeedText, RpmText, GearText, UnitText;
+	float BoostPercent, NitroPercent;
+	bool ShowBoost;
+
+	string AlignClass => Alignment switch
+	{
+		HudCorner.BottomLeft => "a-bl",
+		HudCorner.BottomRight => "a-br",
+		HudCorner.TopLeft => "a-tl",
+		HudCorner.TopRight => "a-tr",
+		HudCorner.TopCenter => "a-tc",
+		HudCorner.Center => "a-c",
+		_ => "a-bc",
+	};
+
+	string RootHidden => IsVisible ? "" : "opacity: 0;";
+
+	protected override void OnUpdate()
+	{
+		if ( !Car.IsValid() )
+		{
+			Car = Scene.GetAllComponents<Car>().FirstOrDefault( c => c.IsPlayerControlled && !c.IsAiControlled )
+				?? Scene.GetAllComponents<Car>().FirstOrDefault( c => !c.IsAiControlled )
+				?? Scene.GetAllComponents<Car>().FirstOrDefault();
+		}
+
+		if ( !string.IsNullOrEmpty( ToggleAction ) && Input.Pressed( ToggleAction ) )
+			IsVisible = !IsVisible;
+
+		if ( !Car.IsValid() )
+			return;
+
+		RebuildTicksIfNeeded();
+
+		var redline = MathF.Max( Car.RedlineRPM, 1000f );
+		var gaugeMax = MathF.Ceiling( redline * 1.08f / 1000f ) * 1000f;
+		var rpmT = MathX.Clamp( Car.EngineRPM / gaugeMax, 0f, 1f );
+
+		NeedleAngle = MathX.Lerp( -SweepDegrees * 0.5f, SweepDegrees * 0.5f, rpmT );
+		NearRedline = Car.EngineRPM >= redline;
+
+		var speed = UseMph ? Car.SpeedMph : Car.SpeedKmh;
+		SpeedText = MathF.Round( speed ).ToString( "0" );
+		UnitText = UseMph ? "MPH" : "KM/H";
+		RpmText = MathF.Round( Car.EngineRPM / 100f ).ToString( "0" ) + "×100";
+		GearText = Car.GearLabel;
+
+		ShowBoost = Car.TurboPeakBoost > 0.001f;
+		BoostPercent = ShowBoost ? MathX.Clamp( Car.CurrentBoost / Car.TurboPeakBoost, 0f, 1f ) * 100f : 0f;
+		NitroPercent = MathX.Clamp( Car.NitroCharge, 0f, 1f ) * 100f;
+	}
+
+	void RebuildTicksIfNeeded()
+	{
+		if ( MathF.Abs( builtForRedline - Car.RedlineRPM ) < 1f && ticks.Count > 0 )
+			return;
+
+		builtForRedline = Car.RedlineRPM;
+		ticks.Clear();
+
+		var redline = MathF.Max( Car.RedlineRPM, 1000f );
+		var gaugeMax = MathF.Ceiling( redline * 1.08f / 1000f ) * 1000f;
+		int steps = (int)(gaugeMax / 1000f);
+
+		for ( int i = 0; i <= steps; i++ )
+		{
+			float rpm = i * 1000f;
+			float t = rpm / gaugeMax;
+			ticks.Add( new Tick
+			{
+				Angle = MathX.Lerp( -SweepDegrees * 0.5f, SweepDegrees * 0.5f, t ),
+				Redline = rpm >= redline,
+			} );
+		}
+	}
+
+	protected override int BuildHash() => System.HashCode.Combine(
+		Car.IsValid(),
+		IsVisible,
+		(int)NeedleAngle,
+		SpeedText,
+		GearText,
+		(int)BoostPercent,
+		(int)NitroPercent,
+		NearRedline );
+}

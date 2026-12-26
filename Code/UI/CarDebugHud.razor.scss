@@ -1,0 +1,87 @@
+CarDebugHud
+{
+	position: absolute;
+	top: 16px;
+	left: 16px;
+	pointer-events: none;
+
+	.dbg-panel
+	{
+		flex-direction: column;
+		background-color: rgba( 0, 0, 0, 0.85 );
+		border: 1px solid rgba( 255, 255, 255, 0.15 );
+		border-radius: 8px;
+		padding: 12px 16px;
+		// FIXED width - values update every frame and a fit-content panel "breathes"
+		// as digit counts change; a constant width keeps it rock steady on screen
+		width: 340px;
+		font-family: monospace;
+		font-size: 13px;
+	}
+
+	.dbg-row
+	{
+		flex-direction: row;
+		justify-content: space-between;
+		margin-bottom: 3px;
+	}
+
+	.dbg-label
+	{
+		color: #999;
+		margin-right: 16px;
+	}
+
+	.dbg-value
+	{
+		color: #fff;
+		font-weight: bold;
+	}
+
+	.dbg-wheels
+	{
+		flex-direction: row;
+		justify-content: space-between;
+		margin-top: 8px;
+		margin-bottom: 4px;
+	}
+
+	.dbg-wheel
+	{
+		flex-grow: 1;
+		text-align: center;
+		border-radius: 4px;
+		padding: 3px 0;
+		margin-right: 4px;
+		font-size: 11px;
+		color: #fff;
+
+		&:last-child
+		{
+			margin-right: 0;
+		}
+	}
+
+	.dbg-wheel-grip
+	{
+		background-color: rgba( 70, 200, 90, 0.35 );
+	}
+
+	.dbg-wheel-slip
+	{
+		background-color: rgba( 220, 60, 60, 0.5 );
+	}
+
+	.dbg-wheel-air
+	{
+		background-color: rgba( 120, 120, 120, 0.3 );
+	}
+
+	.dbg-hint
+	{
+		margin-top: 6px;
+		font-size: 10px;
+		color: #777;
+		text-align: center;
+	}
+}

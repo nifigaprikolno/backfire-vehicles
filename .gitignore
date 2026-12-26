@@ -1,0 +1,34 @@
+# Editor & IDE generated files
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.csproj.user
+*.sln
+*.slnx
+Properties/
+Code/Properties/
+Editor/Properties/
+*launchSettings.json
+
+# Build outputs
+obj/
+bin/
+*.dll
+*.pdb
+
+# s&box local caches, compiled assets & metadata (code-only repository)
+.sbox/
+*.generated.*
+*.*_c
+*.shader_c
+*.meta
+*.los
+*.vpk
+
+# Exported / standalone builds
+Exports/
+
+# Secrets & local backups
+secret_key.json
+*.bak

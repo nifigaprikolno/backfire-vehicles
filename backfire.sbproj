@@ -1,0 +1,14 @@
+{
+  "Title": "Backfire Vehicles",
+  "Type": "game",
+  "Org": "prikolno",
+  "Ident": "backfire",
+  "Schema": 1,
+  "IncludeSourceFiles": false,
+  "Resources": "/shaders/*\n/sounds/engines/*.engaud",
+  "PublishUsedAssetsOnly": true,
+  "PackageReferences": [],
+  "EditorReferences": null,
+  "IsStandaloneOnly": false,
+  "Metadata": {}
+}

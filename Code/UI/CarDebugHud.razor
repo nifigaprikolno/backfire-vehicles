@@ -1,0 +1,123 @@
+@using Sandbox;
+@using Sandbox.UI;
+@using System.Linq;
+@namespace Sandbox
+@inherits PanelComponent
+
+<root>
+	@if ( IsVisible && Car is not null )
+	{
+		<div class="dbg-panel">
+			<div class="dbg-row"><div class="dbg-label">Speed</div><div class="dbg-value">@SpeedText</div></div>
+			<div class="dbg-row"><div class="dbg-label">Gear</div><div class="dbg-value">@GearText</div></div>
+			<div class="dbg-row"><div class="dbg-label">RPM</div><div class="dbg-value">@RpmText</div></div>
+			<div class="dbg-row"><div class="dbg-label">Throttle / Steer</div><div class="dbg-value">@ThrottleText / @SteerText</div></div>
+			<div class="dbg-row"><div class="dbg-label">Handbrake</div><div class="dbg-value">@HandbrakeText</div></div>
+			<div class="dbg-row"><div class="dbg-label">Nitro</div><div class="dbg-value">@NitroText</div></div>
+			<div class="dbg-row"><div class="dbg-label">Boost</div><div class="dbg-value">@BoostText</div></div>
+			<div class="dbg-row"><div class="dbg-label">Grounded / Drifting</div><div class="dbg-value">@GroundedText / @DriftingText</div></div>
+			<div class="dbg-row"><div class="dbg-label">Surface</div><div class="dbg-value">@SurfaceText</div></div>
+			<div class="dbg-row"><div class="dbg-label">Invincible</div><div class="dbg-value">@InvincibleText</div></div>
+			<div class="dbg-row"><div class="dbg-label">Style points</div><div class="dbg-value">@StylePointsText</div></div>
+			@* Traffic counters were fed by the removed TrafficSystem; the new traffic layer will
+			   expose its own pool stats and this row comes back with it. *@
+
+			<div class="dbg-wheels">
+				<div class=@WheelClass( Car.FrontAxle.Left )>FL @WheelSymbol( Car.FrontAxle.Left )</div>
+				<div class=@WheelClass( Car.FrontAxle.Right )>FR @WheelSymbol( Car.FrontAxle.Right )</div>
+				<div class=@WheelClass( Car.RearAxle.Left )>RL @WheelSymbol( Car.RearAxle.Left )</div>
+				<div class=@WheelClass( Car.RearAxle.Right )>RR @WheelSymbol( Car.RearAxle.Right )</div>
+			</div>
+
+			<div class="dbg-hint">Press @ToggleAction to hide</div>
+		</div>
+	}
+</root>
+
+@code
+{
+	/// <summary>The car this HUD reports on. Wire this up in the inspector.</summary>
+	[Property] public Car Car { get; set; }
+
+	/// <summary>Style score source for the running points total. Left unset, finds one in the scene.</summary>
+	[Property] public CarStylePoints StylePoints { get; set; }
+
+	/// <summary>Action name that shows/hides this HUD. Define it in Project Settings → Input.</summary>
+	[Property] public string ToggleAction { get; set; } = "ToggleDebugHud";
+
+	public bool IsVisible { get; private set; } = true;
+
+	/// <summary>Toggle the debug HUD from the console, which always works even without a bound action.</summary>
+	[ConCmd( "bv_carhud" )]
+	public static void ToggleFromConsole()
+	{
+		var hud = Game.ActiveScene?.GetAllComponents<CarDebugHud>().FirstOrDefault();
+		if ( !hud.IsValid() )
+		{
+			Log.Warning( "[bv_carhud] no CarDebugHud component in the scene" );
+			return;
+		}
+
+		hud.IsVisible = !hud.IsVisible;
+		Log.Info( $"[bv_carhud] {( hud.IsVisible ? "shown" : "hidden" )}" );
+	}
+
+	protected override void OnUpdate()
+	{
+		// Scene-level HUD: target the PLAYER's car (IsPlayerControlled), falling back to the first car
+		// before anyone is in one. Style points come off that same car.
+		Car ??= Scene.GetAllComponents<Car>().FirstOrDefault( c => c.IsPlayerControlled && !c.IsAiControlled )
+			?? Scene.GetAllComponents<Car>().FirstOrDefault( c => !c.IsAiControlled )   // lobby: player car is parked, not AI
+			?? Scene.GetAllComponents<Car>().FirstOrDefault();
+		StylePoints ??= Car?.GetComponent<CarStylePoints>() ?? Scene.GetAllComponents<CarStylePoints>().FirstOrDefault();
+
+		if ( Input.Pressed( ToggleAction ) )
+			IsVisible = !IsVisible;
+	}
+
+	string SpeedText => $"{Car.SpeedMph:F2} mph / {Car.SpeedKmh:F2} km/h";
+	string GearText => $"{Car.GearLabel} ({( Car.ManualTransmission ? "Manual" : "Automatic" )})";
+	string RpmText => $"{Car.EngineRPM:F2} / {Car.RedlineRPM:F0}";
+	string ThrottleText => $"{Car.ThrottleInput:F2}";
+	string SteerText => $"{Car.SteeringInput:F2}";
+	string HandbrakeText => Car.IsHandbrakeHeld ? "ON" : "off";
+	string NitroText => $"{Car.NitroCharge * 100f:F2}%";
+	string BoostText => $"{Car.CurrentBoost:F2} / {Car.TurboPeakBoost:F0}";
+	string GroundedText => Car.IsGrounded ? "yes" : "no";
+	string DriftingText => Car.IsDrifting ? "yes" : "no";
+	string SurfaceText => $"{Car.CurrentSurfaceName} (x{Car.CurrentSurfaceGripMultiplier:F2})";
+	string InvincibleText => Car.IsRecoveryInvincible ? "yes" : "no";
+	string StylePointsText => StylePoints is null ? "-" : $"{StylePoints.TotalPoints:N0}";
+
+	string WheelSymbol( WheelState wheel )
+	{
+		if ( !wheel.IsGrounded )
+			return "air";
+
+		// Load alongside the grip state (per-mass units; static share is ~212) - makes bump
+		// unloading visible on screen and in video recordings.
+		return $"{( wheel.IsSlipping ? "SLIP" : "grip" )} {wheel.SpringLoad:F0}";
+	}
+
+	string WheelClass( WheelState wheel )
+	{
+		if ( !wheel.IsGrounded )
+			return "dbg-wheel dbg-wheel-air";
+
+		return wheel.IsSlipping ? "dbg-wheel dbg-wheel-slip" : "dbg-wheel dbg-wheel-grip";
+	}
+
+	protected override int BuildHash()
+	{
+		if ( Car is null )
+			return IsVisible.GetHashCode();
+
+		var a = System.HashCode.Combine( IsVisible, Car.Speed, Car.EngineRPM, Car.CurrentGear, Car.ThrottleInput, Car.SteeringInput, Car.IsHandbrakeHeld, Car.NitroCharge );
+		var b = System.HashCode.Combine( Car.CurrentBoost, Car.IsGrounded, Car.IsDrifting, Car.CurrentSurfaceName, Car.IsRecoveryInvincible,
+			Car.FrontAxle.Left.IsSlipping, Car.FrontAxle.Right.IsSlipping, Car.RearAxle.Left.IsSlipping );
+		var c = System.HashCode.Combine( (int)Car.FrontAxle.Left.SpringLoad, (int)Car.FrontAxle.Right.SpringLoad,
+			(int)Car.RearAxle.Left.SpringLoad, (int)Car.RearAxle.Right.SpringLoad );
+
+		return System.HashCode.Combine( a, b, c, Car.RearAxle.Right.IsSlipping, StylePoints?.TotalPoints ?? 0 );
+	}
+}

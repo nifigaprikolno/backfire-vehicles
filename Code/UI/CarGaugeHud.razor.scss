@@ -1,0 +1,179 @@
+CarGaugeHud
+{
+	position: absolute;
+	top: 0px;
+	left: 0px;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	padding: 28px;
+	font-family: monospace;
+
+	// screen-corner anchoring ---------------------------------------------------
+	justify-content: center;
+	align-items: flex-end;
+
+	&.a-bc { justify-content: center;     align-items: flex-end; }
+	&.a-bl { justify-content: flex-start; align-items: flex-end; }
+	&.a-br { justify-content: flex-end;   align-items: flex-end; }
+	&.a-tl { justify-content: flex-start; align-items: flex-start; }
+	&.a-tr { justify-content: flex-end;   align-items: flex-start; }
+	&.a-tc { justify-content: center;     align-items: flex-start; }
+	&.a-c  { justify-content: center;     align-items: center; }
+
+	.cluster
+	{
+		flex-direction: row;
+		align-items: center;
+		transform-origin: bottom center;
+	}
+
+	// ---- tachometer -----------------------------------------------------------
+	.tach
+	{
+		width: 240px;
+		height: 240px;
+		justify-content: center;
+		align-items: center;
+	}
+
+	.tick
+	{
+		position: absolute;
+		width: 100%;
+		height: 100%;
+		justify-content: center;
+		align-items: flex-start;
+
+		.mark
+		{
+			width: 3px;
+			height: 13px;
+			background-color: rgba( 235, 235, 235, 0.85 );
+			border-radius: 2px;
+		}
+
+		&.red .mark
+		{
+			background-color: rgba( 235, 45, 45, 1 );
+			box-shadow: 0px 0px 6px rgba( 255, 40, 40, 0.9 );
+		}
+	}
+
+	.needle
+	{
+		position: absolute;
+		width: 100%;
+		height: 100%;
+		justify-content: center;
+		align-items: flex-start;
+		transition: transform 0.06s linear;
+
+		.bar
+		{
+			width: 5px;
+			height: 50%;
+			background-color: rgba( 255, 70, 70, 1 );
+			border-radius: 3px;
+			box-shadow: 0px 0px 10px rgba( 255, 60, 60, 0.8 );
+		}
+	}
+
+	.hub
+	{
+		width: 150px;
+		height: 150px;
+		border-radius: 75px;
+		background-color: rgba( 12, 14, 18, 0.82 );
+		border: 2px solid rgba( 255, 255, 255, 0.12 );
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+
+		.gear
+		{
+			color: #fff;
+			font-size: 58px;
+			font-weight: bold;
+			transition: color 0.1s linear;
+
+			&.hot { color: #ff3030; }
+		}
+
+		.rpm
+		{
+			color: #8a8f98;
+			font-size: 13px;
+			font-weight: bold;
+
+			.unit { color: #565b63; margin-left: 3px; }
+		}
+	}
+
+	// ---- speed + bars ---------------------------------------------------------
+	.readout
+	{
+		flex-direction: column;
+		align-items: flex-start;
+		margin-left: 22px;
+		min-width: 150px;
+
+		.speed
+		{
+			color: #fff;
+			font-size: 68px;
+			font-weight: bold;
+			text-shadow: 0px 2px 8px rgba( 0, 0, 0, 0.9 );
+		}
+
+		.speed-unit
+		{
+			color: #8a8f98;
+			font-size: 16px;
+			font-weight: bold;
+			margin-top: -6px;
+			margin-bottom: 12px;
+		}
+
+		.bar-row
+		{
+			flex-direction: row;
+			align-items: center;
+			margin-bottom: 7px;
+		}
+
+		.bar-label
+		{
+			color: #8a8f98;
+			font-size: 11px;
+			font-weight: bold;
+			width: 42px;
+		}
+
+		.bar-track
+		{
+			width: 150px;
+			height: 9px;
+			background-color: rgba( 255, 255, 255, 0.1 );
+			border-radius: 5px;
+			overflow: hidden;
+		}
+
+		.bar-fill
+		{
+			height: 100%;
+			border-radius: 5px;
+			transition: width 0.1s linear;
+
+			&.boost { background-color: rgba( 60, 200, 255, 0.95 ); }
+
+			&.nitro { background-color: rgba( 70, 120, 255, 0.95 ); }
+
+			&.nitro.active
+			{
+				background-color: rgba( 120, 200, 255, 1 );
+				box-shadow: 0px 0px 12px rgba( 100, 190, 255, 0.95 );
+			}
+		}
+	}
+}
