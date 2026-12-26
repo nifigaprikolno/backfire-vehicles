@@ -1,6 +1,6 @@
 # Backfire Vehicles
 
-Автономный модульный автомобильный фреймворк с открытым исходным кодом (MIT) для движка **s&box (`26.12+`)** — физика, 5 чистых zero-alloc решателей, процедурный синтезатор двигателя (19 профилей `.engaud`), 12 шейдеров **Borealis.Slang**, повреждения, кокпит, кресла, сеть, трафик, гоночный ИИ, тюнинг, Razor HUD и инструменты редактора.
+Автономный модульный автомобильный фреймворк с открытым исходным кодом (MIT) для движка **s&box (`26.12+`)** — физика, 5 чистых zero-alloc решателей, процедурный синтезатор двигателя (19 профилей `.engaud`), 10 шейдеров **Borealis.Slang**, повреждения, кокпит, кресла, сеть, трафик, гоночный ИИ, тюнинг, Razor HUD и инструменты редактора.
 
 Репозиторий намеренно **code-only**: содержит только C#, Razor/SCSS, Slang-шейдеры, текстовые профили двигателей `.engaud` и `.config`-настройки. Бинарные ассеты, модели, текстуры, скомпилированные `*_c`, `*.meta`, `*.csproj`, `*.slnx`, `obj/` и `bin/` исключены.
 
@@ -17,7 +17,7 @@
   - Синтез в реальном времени без сэмплов: 60 параметров (`EngineAudioProfile`, `.engaud`), впуск, блок двигателя, двухветвевой выхлоп (H/X-pipe, неравные коллекторы), overrun, afterfire, турбина/компрессор, раздельный голос выхлопной трубы, салонная фильтрация, звук шин по влажности и дерево микшера `CarAudioMixers`.
   - **19 готовых `.engaud` профилей** — от кей-кара I3 и атмосферного VTEC до Group B I5, WRC Boxer, VR6, кроссплейн/флэтплейн V8 и V12.
 - **Шейдеры Borealis.Slang (`Assets/shaders/`):**
-  - **12 современных Slang-файлов** (0 устаревших VFX/HLSL-блоков): двухслойная краска с лаком, блёстками, хамелеоном, грязью и 16 процедурными царапинами (`car_paint`), премультиплицированное стекло с преломлением дождя, 30 Гц compute-картой капель, дворниками, конденсатом и трещинами (`car_glass`, `car_rain_map_cs`, `frame_copy`), параллаксная оптика (`lamp_lens`), объёмный дым с рассеянием Ми (`smoke_puff`), шлейфы фар (`light_trails`), тангенциальное размытие колёс (`wheel_spin_blur`), камерный motion blur (`camera_motion_blur`) и SMAA 1x (`smaa`).
+  - **10 современных Slang-файлов** (0 устаревших VFX/HLSL-блоков): двухслойная краска с лаком, блёстками, хамелеоном, грязью и 16 процедурными царапинами (`car_paint`), премультиплицированное стекло с преломлением дождя, 30 Гц compute-картой капель, дворниками, конденсатом и трещинами (`car_glass`, `car_rain_map_cs`, `frame_copy`), параллаксная оптика (`lamp_lens`), объёмный дым с рассеянием Ми (`smoke_puff`), шлейфы фар (`light_trails`) и тангенциальное размытие колёс (`wheel_spin_blur`).
 - **Опциональные подсистемы:** повреждения кузова/краски/стёкол (`Code/Damage/`), кокпит и стеклоочистители (`Code/Cockpit/`), кресла `BaseChair` + `SitMoveMode` (`Code/Seats/`), сетевая синхронизация (`Code/Networking/`), трафик и светофоры (`Code/Traffic/`), гоночный ИИ и чекпоинты (`Code/Racing/`), система запчастей/ECU/пресетов (`Code/Tuning/`), 3 автономных Razor HUD (`Code/UI/`) и gizmo-инструменты редактора (`Editor/`).
 - **Нулевые host-зависимости:** все игровые интеграции (влажность дороги, материалы удара, лужи, пауза, локализация, экономика, ливреи) вынесены в чистые контракты и делегаты (`Code/Integration/Backfire.cs`, `Code/Damage/Contracts/`).
 
@@ -35,7 +35,7 @@ backfire-vehicles/
 ├── .gitignore                       # Исключения s&box / code-only
 ├── .editorconfig                    # Стиль кода C# / Razor / Slang
 │
-├── Code/                            # 147 автономных файлов (19 модулей, глобальный namespace)
+├── Code/                            # 145 автономных файлов (19 модулей, глобальный namespace)
 │   ├── Physics/         (21)        # Ядро Car.* partial, CarAxle, CarNitro, WallSmoothing, prefs
 │   ├── Solvers/         (5)         # 5 чистых zero-alloc решателей (Differential, Suspension, Tire, Drivetrain, Config)
 │   ├── Audio/           (9)         # Синтезатор, EngineAudioProfile (.engaud), микшер, шины и удары
@@ -44,7 +44,7 @@ backfire-vehicles/
 │   ├── Damage/          (14)        # Повреждения, грязь, царапины, стёкла, состояние + Contracts/ (3)
 │   ├── Cockpit/         (9)         # Кокпит, дворники, карта дождя, преломление стекла, NeckFx, CabinZone
 │   ├── Seats/           (4)         # Opt-in кресла BaseChair + SitMoveMode, CarSeatAccess, CarEntryTrigger
-│   ├── Camera/          (6)         # CarCamera, CameraRig, Switcher, FOV, CameraMotionBlur, SMAA
+│   ├── Camera/          (4)         # CarCamera, CameraRig, Switcher, FOV
 │   ├── Lighting/        (6)         # Фары, LightEnergy, Flares, Trails, бюджеты теней
 │   ├── Fx/              (14)        # Дым, следы шин, искры, брызги WheelSpray, пыль, тени, размытие колёс, NitroFX
 │   ├── Networking/      (1)         # CarNetSync (синхронизация удалённых машин с Car.Remote)
@@ -60,8 +60,8 @@ backfire-vehicles/
 │   ├── CarAxleTool.cs               # Интерактивные ручки положения осей в сцене
 │   └── TrafficNetworkSave.cs        # Сохранение и пересборка .trafnet из редактора
 │
-├── Assets/                          # 31 текстовый ассет
-│   ├── shaders/         (12)        # 10 Borealis.Slang .shader + 2 общих .hlsl (wet_common, car_water)
+├── Assets/                          # 29 текстовых ассетов
+│   ├── shaders/         (10)        # 8 Borealis.Slang .shader + 2 общих .hlsl (wet_common, car_water)
 │   └── sounds/engines/  (19)        # 19 профилей синтезатора двигателя *.engaud
 │
 ├── ProjectSettings/                 # 4 эталонных конфига (Collision, Input, Physics, Mixer)
@@ -100,7 +100,7 @@ backfire-vehicles/
 |---|---:|---|---|
 | `Physics/`, `Solvers/`, `Audio/`, `Integration/` | 41 | Базовое ядро (`Car`, решатели, звук, seams) | **Ядро** (обязательно) |
 | `Tuning/` | 15 | Ядро (`CarTuning`, запчасти, ECU, каталоги, пресеты) | Частично (`CarTuning`/`CarParts*` нужны ядру; `Ecu*`/`PaintShop`/`CarCatalogResource`/`CarSaveManager` — опциональны) |
-| `Camera/`, `Lighting/`, `Seats/` | 16 | Ядро | Опционально (`CarCamera`, `CarLights`, `CarSeat` независимы) |
+| `Camera/`, `Lighting/`, `Seats/` | 14 | Ядро | Опционально (`CarCamera`, `CarLights`, `CarSeat` независимы) |
 | `Fx/` | 14 | Ядро (`shaders/smoke_puff`, `shaders/wheel_spin_blur`) | Опционально |
 | `Damage/` | 14 | Ядро + `Contracts/` | **Да**, удаляется папкой целиком |
 | `Cockpit/` | 9 | Ядро + `Damage/Contracts/` + `frame_copy`/`car_rain_map_cs` | **Да**, удаляется папкой целиком |
@@ -116,10 +116,10 @@ backfire-vehicles/
 
 ## Шейдеры и профили двигателей
 
-### Borealis.Slang шейдеры (`Assets/shaders/`, 12 файлов)
+### Borealis.Slang шейдеры (`Assets/shaders/`, 10 файлов)
 
 - **Кузов и оптика:** `car_paint.shader`, `car_glass.shader`, `lamp_lens.shader`
-- **Эффекты и рендер-проходы:** `smoke_puff.shader`, `light_trails.shader`, `wheel_spin_blur.shader`, `camera_motion_blur.shader`, `smaa.shader`, `frame_copy.shader`, `car_rain_map_cs.shader`
+- **Эффекты и рендер-проходы:** `smoke_puff.shader`, `light_trails.shader`, `wheel_spin_blur.shader`, `frame_copy.shader`, `car_rain_map_cs.shader`
 - **Общие заголовки:** `wet_common.hlsl`, `car_water.hlsl`
 
 ### Профили синтезатора двигателя (`Assets/sounds/engines/*.engaud`, 19 файлов)

@@ -88,14 +88,14 @@
 
 ## 4. Шейдерный конвейер Borealis.Slang (`Assets/shaders/`)
 
-Все 12 файлов в `Assets/shaders/` используют актуальный стек **Borealis.Slang** (`#include "sbox/pass.slangh"`, `sbox/*.slangh`, `ShaderFileKind.Slang`) без устаревших VFX-блоков и legacy-заголовков `common/*.hlsl`:
+Все 10 файлов в `Assets/shaders/` используют актуальный стек **Borealis.Slang** (`#include "sbox/pass.slangh"`, `sbox/*.slangh`, `ShaderFileKind.Slang`) без устаревших VFX-блоков и legacy-заголовков `common/*.hlsl`:
 
 - **Общие модули:** `wet_common.hlsl` (SPIR-V-безопасные функции влажности, квинтичный градиент, защита от NaN), `car_water.hlsl` (капли, распыл, потоки на скорости и стеклоочистители в пространстве модели в дюймах).
 - **Поверхности кузова и оптики:**
   - `car_paint.shader` — двухслойная покраска (база + аналитический лак GGX/EnvMap), трипланарные блёстки в пространстве объекта, перламутр/хамелеон, капли на лаке, до 16 процедурных царапин/потёртостей (`PaintMark0..15`), процедурная дорожная грязь (`DirtZonesA/B`).
   - `car_glass.shader` — двустороннее стекло с премультиплицированной альфой, преломлением капель через `CarGlassBehindTexture` (`frame_copy.shader`), сэмплированием запечённой 30 Гц карты дождя (`car_rain_map_cs.shader`), прорезами разбитых стёкол (`BrokenPane0..5`), процедурными трещинами (`GlassCrack0..7`), дугами дворников, конденсатом и грязью.
   - `lamp_lens.shader` — параллаксный отражатель фары/фонаря в тангенциальном пространстве (`LampBSwitch`, `BrakeAmount`).
-- **Эффекты и постобработка:** `smoke_puff.shader` (объёмный дым шин с рассеянием Ми), `light_trails.shader` (темпоральное накопление шлейфов фар), `wheel_spin_blur.shader` (тангенциальное размытие вращающихся дисков), `camera_motion_blur.shader` (репроекция скорости с защитой ближней зоны), `smaa.shader` (3-проходный пространственный SMAA 1x без темпорального шлейфа), `frame_copy.shader` (захват и Гауссово размытие фона для стекла), `car_rain_map_cs.shader` (compute-запекание дождя 1024×512 RGBA16F).
+- **Эффекты и постобработка:** `smoke_puff.shader` (объёмный дым шин с рассеянием Ми), `light_trails.shader` (темпоральное накопление шлейфов фар), `wheel_spin_blur.shader` (тангенциальное размытие вращающихся дисков), `frame_copy.shader` (захват и Гауссово размытие фона для стекла), `car_rain_map_cs.shader` (compute-запекание дождя 1024×512 RGBA16F).
 
 ---
 

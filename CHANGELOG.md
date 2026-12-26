@@ -2,6 +2,17 @@
 
 Все заметные изменения в **Backfire Vehicles** фиксируются в этом файле. Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версионирование следует [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-26
+
+### Removed
+
+- Неавтомобильные шейдеры постобработки (`Assets/shaders/smaa.shader`, `Assets/shaders/camera_motion_blur.shader`) и их C#-компоненты (`Code/Camera/SmaaAntiAliasing.cs`, `Code/Camera/CameraMotionBlur.cs`).
+
+### Changed
+
+- `Code/Fx/NitroFX.cs`: убрана зависимость от `CameraMotionBlur` (`MotionBlurBoost`); сохранено усиление `Sandbox.Bloom` и `LightTrails` при нитро.
+- Актуализированы счётчики файлов и списки шейдеров в `README.md`, `ARCHITECTURE.md` и `docs/PROJECT-SETTINGS.md` (`10` шейдеров, `145` файлов в `Code/`).
+
 ## [1.0.0] - 2026-12-26
 
 Первый единый автономный open-source релиз под лицензией MIT, объединяющий продвинутое ядро форка `S_Pace` (F1–F49) и наработки `NFS Car Physics` в чистый компилируемый проект для **s&box `26.12+`**.

@@ -19,7 +19,7 @@
 
 Если в вашем `.sbproj` уже есть правила `Resources`, допишите в конец через `\n`:
 
-- `/shaders/*` — включает все Borealis Slang-шейдеры (`light_trails`, `wheel_spin_blur`, `car_rain_map_cs`, `frame_copy`, `camera_motion_blur`, `smaa`, `car_paint`, `car_glass`, `lamp_lens`, `smoke_puff`) и общие `.hlsl`-заголовки (`wet_common.hlsl`, `car_water.hlsl`).
+- `/shaders/*` — включает все Borealis Slang-шейдеры (`light_trails`, `wheel_spin_blur`, `car_rain_map_cs`, `frame_copy`, `car_paint`, `car_glass`, `lamp_lens`, `smoke_puff`) и общие `.hlsl`-заголовки (`wet_common.hlsl`, `car_water.hlsl`).
 - `/sounds/engines/*.engaud` — включает все профили синтезатора двигателя (расширение `.engaud`, 6 символов — соблюдает ограничение s&box ≤ 7 символов для `[AssetType]`).
 
 ---
