@@ -10,7 +10,7 @@
 
 - **Физика и управление (`Code/Physics/`, `Code/Solvers/`):**
   - 5 чистых zero-alloc решателей (`CarDifferentialSolver`, `CarSuspensionSolver`, `CarTireSolver`, `CarDrivetrainSolver`, `CarConfigResolver`).
-  - **3 модели шин**: аркадно-симуляторная Grip v2, Legacy Pacejka и раллийная `SlipAngleTires` с длиной релаксации и рейкой `PadSteering` (Раллийная физика используется в [S&Pace]([https://steamcommunity.com/sharedfiles/filedetails/?id=3828553536)).
+  - **3 модели шин**: аркадно-симуляторная Grip v2, Legacy Pacejka и раллийная `SlipAngleTires` с длиной релаксации и рейкой `PadSteering` (Раллийная физика используется в [S&Pace](https://steamcommunity.com/sharedfiles/filedetails/?id=3828553536)).
   - **2 пресета гравитации**: земная `Earth386` (`386.1 u/s²` + opt-in `WorldGravitySystem`) и нативная s&box `Sbox850` (`850 u/s²`).
   - Переписанная КПП (`Car.Gearbox.cs`): единое сцепление `SolveClutchRPM`, гистерезисная отсечка, governor-апшифт при буксе, буфер переключений на геймпаде, раздельные аналоговые триггеры, выделенная `UpdateAiGearbox` для ИИ и отдельный компонент `CarNitro`.
 - **Процедурный звук двигателя (`Code/Audio/`, `Assets/sounds/engines/`):**
